@@ -1,0 +1,560 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>BuyerForeSight · User Directory</title>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet"/>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+
+:root{
+  --bg:#0D1117;
+  --surface:#161B22;
+  --surface2:#1C2330;
+  --border:rgba(255,255,255,.08);
+  --border2:rgba(255,255,255,.14);
+  --text:#E6EDF3;
+  --muted:#7D8590;
+  --accent:#58A6FF;
+  --accent2:#1F6FEB;
+  --green:#3FB950;
+  --sans:'Sora',sans-serif;
+  --mono:'JetBrains Mono',monospace;
+}
+
+body{
+  font-family:var(--sans);
+  background:var(--bg);
+  color:var(--text);
+  min-height:100vh;
+}
+
+body::before{
+  content:'';
+  position:fixed;inset:0;
+  background-image:
+    linear-gradient(rgba(88,166,255,.03) 1px,transparent 1px),
+    linear-gradient(90deg,rgba(88,166,255,.03) 1px,transparent 1px);
+  background-size:40px 40px;
+  pointer-events:none;z-index:0;
+}
+
+/* HEADER */
+header{
+  height:60px;
+  border-bottom:1px solid var(--border);
+  display:flex;align-items:center;justify-content:space-between;
+  padding:0 32px;
+  background:rgba(13,17,23,.9);
+  backdrop-filter:blur(12px);
+  position:sticky;top:0;z-index:200;
+}
+.logo{display:flex;align-items:center;gap:10px;font-size:.95rem;font-weight:600;}
+.logo-dot{
+  width:30px;height:30px;border-radius:8px;
+  background:linear-gradient(135deg,var(--accent2),var(--accent));
+  display:grid;place-items:center;
+  font-size:.72rem;font-weight:700;color:#fff;
+}
+.header-badge{
+  font-family:var(--mono);font-size:.65rem;
+  color:var(--muted);border:1px solid var(--border2);
+  padding:3px 10px;border-radius:20px;letter-spacing:.06em;
+}
+
+/* SHELL */
+.shell{
+  display:flex;
+  position:relative;
+  z-index:1;
+  min-height:calc(100vh - 60px);
+}
+
+/* SIDEBAR */
+.sidebar{
+  width:260px;min-width:260px;
+  border-right:1px solid var(--border);
+  padding:24px 16px;
+  background:var(--surface);
+  height:calc(100vh - 60px);
+  position:sticky;top:60px;
+  overflow-y:auto;
+}
+.sidebar-label{
+  font-family:var(--mono);font-size:.6rem;
+  color:var(--muted);letter-spacing:.1em;text-transform:uppercase;
+  margin-bottom:14px;padding-left:4px;
+}
+.stat-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:24px;}
+.stat-card{
+  background:var(--surface2);border:1px solid var(--border);
+  border-radius:10px;padding:12px 10px;
+}
+.stat-val{
+  font-size:1.4rem;font-weight:700;
+  background:linear-gradient(135deg,var(--accent),#79C0FF);
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;
+  background-clip:text;
+  line-height:1;margin-bottom:3px;
+}
+.stat-key{font-size:.65rem;color:var(--muted);font-weight:500;}
+
+.filter-title{
+  font-size:.68rem;color:var(--muted);font-weight:600;
+  letter-spacing:.05em;text-transform:uppercase;margin-bottom:8px;
+}
+.sort-group{display:flex;flex-direction:column;gap:6px;}
+.sort-btn{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:9px 12px;
+  background:transparent;
+  border:1px solid var(--border);
+  border-radius:8px;
+  color:var(--muted);
+  font-family:var(--sans);font-size:.8rem;font-weight:500;
+  cursor:pointer;transition:all .18s;text-align:left;width:100%;
+}
+.sort-btn:hover{border-color:var(--accent);color:var(--accent);background:rgba(88,166,255,.06);}
+.sort-btn.active{border-color:var(--accent);color:var(--accent);background:rgba(88,166,255,.1);}
+.clear-btn{
+  margin-top:6px;
+  width:100%;padding:7px;
+  background:transparent;border:1px solid var(--border);
+  border-radius:8px;color:var(--muted);font-family:var(--sans);
+  font-size:.75rem;cursor:pointer;transition:all .15s;
+}
+.clear-btn:hover{border-color:#F85149;color:#F85149;}
+
+/* MAIN */
+.main{flex:1;padding:28px 28px 60px;overflow-y:auto;}
+
+.main-top{
+  display:flex;align-items:flex-start;justify-content:space-between;
+  margin-bottom:22px;gap:16px;flex-wrap:wrap;
+}
+.main-title{font-size:1.5rem;font-weight:700;letter-spacing:-.02em;margin-bottom:3px;}
+.main-sub{font-size:.8rem;color:var(--muted);}
+
+.search-wrap{position:relative;flex:1;max-width:320px;}
+.search-icon{
+  position:absolute;left:11px;top:50%;transform:translateY(-50%);
+  color:var(--muted);pointer-events:none;font-size:.85rem;
+}
+.search-input{
+  width:100%;padding:9px 14px 9px 34px;
+  background:var(--surface);border:1px solid var(--border);
+  border-radius:10px;color:var(--text);
+  font-family:var(--sans);font-size:.83rem;
+  outline:none;transition:border-color .18s,box-shadow .18s;
+}
+.search-input:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(88,166,255,.1);}
+.search-input::placeholder{color:var(--muted);}
+
+/* GRID */
+.grid{
+  display:grid;
+  grid-template-columns:repeat(auto-fill,minmax(270px,1fr));
+  gap:14px;
+}
+
+.user-card{
+  background:var(--surface);
+  border:1px solid var(--border);
+  border-radius:14px;padding:18px;
+  cursor:pointer;
+  transition:border-color .2s,transform .2s,box-shadow .2s;
+  position:relative;overflow:hidden;
+  animation:fadeUp .4s ease both;
+}
+.user-card::before{
+  content:'';position:absolute;inset:0;
+  background:linear-gradient(135deg,rgba(88,166,255,.06),transparent 60%);
+  opacity:0;transition:opacity .2s;border-radius:inherit;
+}
+.user-card:hover{
+  border-color:var(--accent);
+  transform:translateY(-3px);
+  box-shadow:0 12px 36px rgba(88,166,255,.12);
+}
+.user-card:hover::before{opacity:1;}
+
+.card-top{display:flex;align-items:center;gap:12px;margin-bottom:14px;}
+.avatar{
+  width:44px;height:44px;border-radius:12px;
+  display:grid;place-items:center;
+  font-weight:700;font-size:.95rem;color:#fff;
+  flex-shrink:0;
+}
+.card-name{font-size:.9rem;font-weight:600;letter-spacing:-.01em;margin-bottom:2px;}
+.card-company{font-size:.7rem;color:var(--muted);}
+.card-divider{height:1px;background:var(--border);margin-bottom:12px;}
+.card-field{display:flex;align-items:center;gap:8px;margin-bottom:7px;}
+.card-field:last-child{margin-bottom:0;}
+.field-icon{font-size:.75rem;width:16px;text-align:center;color:var(--muted);}
+.field-val{font-size:.75rem;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.card-arrow{
+  position:absolute;top:18px;right:16px;
+  color:var(--border2);font-size:.8rem;
+  transition:color .18s,transform .18s;
+}
+.user-card:hover .card-arrow{color:var(--accent);transform:translateX(3px);}
+
+/* EMPTY */
+.empty{
+  grid-column:1/-1;text-align:center;
+  padding:80px 20px;color:var(--muted);
+}
+.empty-icon{font-size:2.5rem;margin-bottom:10px;opacity:.4;}
+
+/* SKELETON */
+.skeleton-card{
+  background:var(--surface);border:1px solid var(--border);
+  border-radius:14px;padding:18px;
+}
+.sk{background:var(--surface2);border-radius:4px;animation:pulse 1.4s ease infinite;}
+.sk-circle{width:44px;height:44px;border-radius:12px;}
+.sk-line{height:11px;margin-bottom:7px;}
+
+/* OVERLAY */
+.overlay{
+  position:fixed;inset:0;z-index:300;
+  background:rgba(0,0,0,.6);backdrop-filter:blur(4px);
+  animation:fadeIn .2s ease;
+}
+.detail-panel{
+  position:fixed;top:0;right:0;bottom:0;
+  width:420px;max-width:94vw;
+  background:var(--surface);
+  border-left:1px solid var(--border2);
+  overflow-y:auto;z-index:301;
+  animation:slideIn .28s cubic-bezier(.22,.68,0,1.1);
+}
+.detail-panel::-webkit-scrollbar{width:4px;}
+.detail-panel::-webkit-scrollbar-thumb{background:var(--border2);border-radius:4px;}
+
+.detail-top{
+  padding:28px 24px 20px;
+  border-bottom:1px solid var(--border);
+  position:relative;
+}
+.close-btn{
+  position:absolute;top:20px;right:20px;
+  background:var(--surface2);border:1px solid var(--border);
+  color:var(--muted);border-radius:8px;
+  width:32px;height:32px;display:grid;place-items:center;
+  cursor:pointer;font-size:.85rem;transition:all .15s;
+}
+.close-btn:hover{border-color:var(--accent);color:var(--accent);}
+.detail-avatar{
+  width:60px;height:60px;border-radius:14px;
+  display:grid;place-items:center;
+  font-weight:700;font-size:1.3rem;color:#fff;
+  margin-bottom:14px;
+}
+.detail-name{font-size:1.2rem;font-weight:700;letter-spacing:-.02em;margin-bottom:3px;}
+.detail-username{font-family:var(--mono);font-size:.72rem;color:var(--muted);margin-bottom:10px;}
+.active-badge{
+  display:inline-flex;align-items:center;gap:5px;
+  background:rgba(63,185,80,.1);border:1px solid rgba(63,185,80,.3);
+  color:var(--green);border-radius:20px;
+  padding:2px 9px;font-size:.68rem;font-weight:600;
+}
+.dot{width:6px;height:6px;border-radius:50%;background:var(--green);}
+
+.detail-body{padding:20px 24px;}
+.section-label{
+  font-family:var(--mono);font-size:.58rem;
+  color:var(--muted);letter-spacing:.1em;text-transform:uppercase;
+  margin-bottom:10px;
+}
+.detail-section{margin-bottom:24px;}
+.detail-row{
+  display:flex;align-items:flex-start;gap:10px;
+  padding:10px 0;border-bottom:1px solid var(--border);
+}
+.detail-row:last-child{border-bottom:none;}
+.dr-icon{
+  width:30px;height:30px;border-radius:7px;
+  background:var(--surface2);border:1px solid var(--border);
+  display:grid;place-items:center;font-size:.75rem;flex-shrink:0;
+}
+.dr-label{font-size:.65rem;color:var(--muted);margin-bottom:2px;font-weight:500;}
+.dr-value{font-size:.82rem;color:var(--text);font-weight:500;word-break:break-all;}
+.dr-value a{color:var(--accent);text-decoration:none;}
+.dr-value a:hover{text-decoration:underline;}
+
+.company-card{
+  background:var(--surface2);border:1px solid var(--border);
+  border-radius:10px;padding:14px;
+}
+.company-name{font-size:.88rem;font-weight:600;margin-bottom:3px;}
+.company-catch{font-size:.73rem;color:var(--muted);font-style:italic;margin-bottom:8px;}
+.company-bs{
+  font-size:.68rem;
+  background:rgba(88,166,255,.1);border:1px solid rgba(88,166,255,.2);
+  color:var(--accent);border-radius:4px;padding:2px 8px;display:inline-block;
+}
+
+/* ANIMS */
+@keyframes fadeUp{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:translateY(0)}}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+@keyframes slideIn{from{transform:translateX(100%)}to{transform:translateX(0)}}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.45}}
+
+::-webkit-scrollbar{width:5px;}
+::-webkit-scrollbar-track{background:transparent;}
+::-webkit-scrollbar-thumb{background:var(--border2);border-radius:4px;}
+
+@media(max-width:640px){
+  .sidebar{display:none;}
+  .main{padding:16px;}
+  .detail-panel{width:100%;}
+}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">
+    <div class="logo-dot">BF</div>
+    BuyerForeSight
+  </div>
+  <div class="header-badge">User Directory</div>
+</header>
+
+<div class="shell">
+  <!-- SIDEBAR -->
+  <aside class="sidebar">
+    <div class="sidebar-label">Overview</div>
+    <div class="stat-grid">
+      <div class="stat-card"><div class="stat-val" id="stat-total">—</div><div class="stat-key">Total Users</div></div>
+      <div class="stat-card"><div class="stat-val" id="stat-showing">—</div><div class="stat-key">Showing</div></div>
+      <div class="stat-card"><div class="stat-val" id="stat-cities">—</div><div class="stat-key">Cities</div></div>
+      <div class="stat-card"><div class="stat-val" id="stat-companies">—</div><div class="stat-key">Companies</div></div>
+    </div>
+
+    <div class="filter-title" style="margin-bottom:8px">Sort By</div>
+    <div class="sort-group">
+      <button class="sort-btn" id="sort-name" onclick="toggleSort('name')">
+        <span>Name</span><span id="icon-name">↕</span>
+      </button>
+      <button class="sort-btn" id="sort-company" onclick="toggleSort('company')">
+        <span>Company</span><span id="icon-company">↕</span>
+      </button>
+      <button class="clear-btn" id="clear-sort" onclick="clearSort()" style="display:none">
+        × Clear Sort
+      </button>
+    </div>
+  </aside>
+
+  <!-- MAIN -->
+  <main class="main">
+    <div class="main-top">
+      <div>
+        <div class="main-title">All Users</div>
+        <div class="main-sub" id="result-count">Loading users…</div>
+      </div>
+      <div class="search-wrap">
+        <span class="search-icon">🔍</span>
+        <input class="search-input" id="search" placeholder="Search by name or email…" oninput="handleSearch()"/>
+      </div>
+    </div>
+    <div class="grid" id="grid"></div>
+  </main>
+</div>
+
+<!-- DETAIL OVERLAY -->
+<div class="overlay" id="overlay" style="display:none" onclick="closeDetail()"></div>
+<div class="detail-panel" id="detail-panel" style="display:none"></div>
+
+<script>
+const COLORS = [
+  ['#1F6FEB','#58A6FF'],['#238636','#3FB950'],['#9E6A03','#F0883E'],
+  ['#6E40C9','#BC8CFF'],['#2EA043','#56D364'],['#DA3633','#F85149'],
+  ['#0D8FAD','#39C5CF'],['#9A3F6E','#DB61A2'],['#5A6D3F','#8BC34A'],
+  ['#8B949E','#C9D1D9'],
+];
+
+let allUsers = [];
+let filtered = [];
+let sortKey  = null;
+let sortDir  = 'asc';
+
+function initials(name){ return name.split(' ').map(w=>w[0]).join('').slice(0,2).toUpperCase(); }
+function color(id){ return COLORS[(id-1) % COLORS.length]; }
+
+function skeletonHTML(){
+  return Array.from({length:6}).map(()=>`
+    <div class="skeleton-card">
+      <div style="display:flex;gap:12px;margin-bottom:14px">
+        <div class="sk sk-circle"></div>
+        <div style="flex:1">
+          <div class="sk sk-line" style="width:60%"></div>
+          <div class="sk sk-line" style="width:40%;margin-bottom:0"></div>
+        </div>
+      </div>
+      <div class="sk sk-line"></div>
+      <div class="sk sk-line" style="width:70%;margin-bottom:0"></div>
+    </div>
+  `).join('');
+}
+
+function cardHTML(user, idx){
+  const [bg,fg] = color(user.id);
+  return `
+    <div class="user-card" onclick="openDetail(${user.id})" style="animation-delay:${idx*0.05}s">
+      <span class="card-arrow">→</span>
+      <div class="card-top">
+        <div class="avatar" style="background:linear-gradient(135deg,${bg},${fg})">${initials(user.name)}</div>
+        <div>
+          <div class="card-name">${user.name}</div>
+          <div class="card-company">${user.company.name}</div>
+        </div>
+      </div>
+      <div class="card-divider"></div>
+      <div class="card-field"><span class="field-icon">✉</span><span class="field-val">${user.email}</span></div>
+      <div class="card-field"><span class="field-icon">📞</span><span class="field-val">${user.phone}</span></div>
+      <div class="card-field"><span class="field-icon">📍</span><span class="field-val">${user.address.city}</span></div>
+    </div>
+  `;
+}
+
+function renderGrid(){
+  const grid = document.getElementById('grid');
+  if(!filtered.length){
+    grid.innerHTML = `<div class="empty"><div class="empty-icon">🔎</div><div>No users match your search.</div></div>`;
+  } else {
+    grid.innerHTML = filtered.map((u,i) => cardHTML(u,i)).join('');
+  }
+  updateStats();
+}
+
+function updateStats(){
+  document.getElementById('stat-total').textContent    = allUsers.length || '—';
+  document.getElementById('stat-showing').textContent  = filtered.length || '—';
+  document.getElementById('stat-cities').textContent   = new Set(allUsers.map(u=>u.address.city)).size || '—';
+  document.getElementById('stat-companies').textContent= allUsers.length || '—';
+  document.getElementById('result-count').textContent  =
+    `${filtered.length} of ${allUsers.length} users`;
+}
+
+function applyFilter(){
+  const q = document.getElementById('search').value.trim().toLowerCase();
+  filtered = allUsers.filter(u =>
+    u.name.toLowerCase().includes(q) || u.email.toLowerCase().includes(q)
+  );
+  if(sortKey){
+    filtered.sort((a,b)=>{
+      const av = sortKey==='name' ? a.name : a.company.name;
+      const bv = sortKey==='name' ? b.name : b.company.name;
+      return sortDir==='asc' ? av.localeCompare(bv) : bv.localeCompare(av);
+    });
+  }
+  renderGrid();
+}
+
+function handleSearch(){ applyFilter(); }
+
+function toggleSort(key){
+  if(sortKey===key){ sortDir = sortDir==='asc'?'desc':'asc'; }
+  else { sortKey=key; sortDir='asc'; }
+  document.querySelectorAll('.sort-btn').forEach(b=>b.classList.remove('active'));
+  document.getElementById('sort-'+key).classList.add('active');
+  document.getElementById('icon-name').textContent    = sortKey==='name'  ? (sortDir==='asc'?'↑':'↓') : '↕';
+  document.getElementById('icon-company').textContent = sortKey==='company'? (sortDir==='asc'?'↑':'↓') : '↕';
+  document.getElementById('clear-sort').style.display = 'block';
+  applyFilter();
+}
+
+function clearSort(){
+  sortKey=null; sortDir='asc';
+  document.querySelectorAll('.sort-btn').forEach(b=>b.classList.remove('active'));
+  document.getElementById('icon-name').textContent='↕';
+  document.getElementById('icon-company').textContent='↕';
+  document.getElementById('clear-sort').style.display='none';
+  applyFilter();
+}
+
+function openDetail(id){
+  const user = allUsers.find(u=>u.id===id);
+  if(!user) return;
+  const [bg,fg] = color(user.id);
+  const panel = document.getElementById('detail-panel');
+  panel.innerHTML = `
+    <div class="detail-top">
+      <button class="close-btn" onclick="closeDetail()">✕</button>
+      <div class="detail-avatar" style="background:linear-gradient(135deg,${bg},${fg})">${initials(user.name)}</div>
+      <div class="detail-name">${user.name}</div>
+      <div class="detail-username">@${user.username}</div>
+      <span class="active-badge"><span class="dot"></span> Active Member</span>
+    </div>
+    <div class="detail-body">
+      <div class="detail-section">
+        <div class="section-label">Contact</div>
+        <div class="detail-row">
+          <div class="dr-icon">✉</div>
+          <div><div class="dr-label">Email</div><div class="dr-value"><a href="mailto:${user.email}">${user.email}</a></div></div>
+        </div>
+        <div class="detail-row">
+          <div class="dr-icon">📞</div>
+          <div><div class="dr-label">Phone</div><div class="dr-value">${user.phone}</div></div>
+        </div>
+        <div class="detail-row">
+          <div class="dr-icon">🌐</div>
+          <div><div class="dr-label">Website</div><div class="dr-value"><a href="https://${user.website}" target="_blank">${user.website}</a></div></div>
+        </div>
+      </div>
+      <div class="detail-section">
+        <div class="section-label">Address</div>
+        <div class="detail-row">
+          <div class="dr-icon">📍</div>
+          <div><div class="dr-label">Street</div><div class="dr-value">${user.address.street}, ${user.address.suite}</div></div>
+        </div>
+        <div class="detail-row">
+          <div class="dr-icon">🏙</div>
+          <div><div class="dr-label">City / Zip</div><div class="dr-value">${user.address.city} — ${user.address.zipcode}</div></div>
+        </div>
+      </div>
+      <div class="detail-section">
+        <div class="section-label">Company</div>
+        <div class="company-card">
+          <div class="company-name">${user.company.name}</div>
+          <div class="company-catch">"${user.company.catchPhrase}"</div>
+          <span class="company-bs">${user.company.bs}</span>
+        </div>
+      </div>
+    </div>
+  `;
+  document.getElementById('overlay').style.display='block';
+  panel.style.display='block';
+  document.body.style.overflow='hidden';
+}
+
+function closeDetail(){
+  document.getElementById('overlay').style.display='none';
+  document.getElementById('detail-panel').style.display='none';
+  document.body.style.overflow='';
+}
+
+document.addEventListener('keydown', e=>{ if(e.key==='Escape') closeDetail(); });
+
+// INIT
+document.getElementById('grid').innerHTML = skeletonHTML();
+document.getElementById('result-count').textContent = 'Loading users…';
+
+fetch('https://jsonplaceholder.typicode.com/users')
+  .then(r=>r.json())
+  .then(data=>{
+    allUsers = data;
+    filtered = [...data];
+    renderGrid();
+  })
+  .catch(()=>{
+    document.getElementById('grid').innerHTML =
+      `<div class="empty"><div class="empty-icon">⚠️</div><div>Failed to load users. Please refresh.</div></div>`;
+    document.getElementById('result-count').textContent = 'Error loading data';
+  });
+</script>
+</body>
+</html>
